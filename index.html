@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI地理游戏导航</title>
+  <style>
+    :root {
+      --bg: #f5efe2;
+      --bg-accent: #d8ebcf;
+      --card: rgba(255, 255, 255, 0.86);
+      --line: rgba(47, 78, 63, 0.14);
+      --text: #173227;
+      --muted: #557163;
+      --primary: #1f7a4b;
+      --primary-dark: #155638;
+      --secondary: #c56f2f;
+      --shadow: 0 20px 45px rgba(23, 50, 39, 0.12);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(197, 111, 47, 0.18), transparent 28%),
+        radial-gradient(circle at right 20%, rgba(31, 122, 75, 0.15), transparent 30%),
+        linear-gradient(160deg, var(--bg) 0%, #eef6e8 48%, var(--bg-accent) 100%);
+    }
+
+    .shell {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 56px;
+    }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 42px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.92), rgba(245, 251, 243, 0.82));
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -80px -90px auto;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: rgba(31, 122, 75, 0.08);
+      filter: blur(4px);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(31, 122, 75, 0.1);
+      color: var(--primary-dark);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    h1 {
+      margin: 18px 0 14px;
+      font-size: clamp(28px, 4.4vw, 48px);
+      line-height: 1.08;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.75;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 22px;
+      margin-top: 28px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--card);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(31, 122, 75, 0.28);
+      box-shadow: 0 24px 55px rgba(23, 50, 39, 0.16);
+    }
+
+    .tag {
+      width: fit-content;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(197, 111, 47, 0.12);
+      color: var(--secondary);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.3;
+    }
+
+    .card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 15px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: auto;
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      padding: 0 18px;
+      border-radius: 999px;
+      text-decoration: none;
+      font-weight: 700;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .button:hover {
+      transform: translateY(-2px);
+      opacity: 0.96;
+    }
+
+    .button.primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .button.secondary {
+      background: rgba(31, 122, 75, 0.1);
+      color: var(--primary-dark);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .meta span {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(85, 113, 99, 0.08);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .shell {
+        width: min(100% - 20px, 1120px);
+        padding: 24px 0 36px;
+      }
+
+      .hero {
+        padding: 28px 22px;
+      }
+
+      .hero p {
+        font-size: 16px;
+      }
+
+      .card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <div class="eyebrow">AI地理游戏导航</div>
+      <h1>地理知识复习游戏</h1>
+      <p>
+        下面是三个主题的游戏入口，你可以按“世界区域”“气候类型”“中国行政区”三个主题直接进入对应游戏。
+      </p>
+    </section>
+
+    <section class="grid">
+      <article class="card">
+        <div class="tag">世界区域</div>
+        <h2>世界区域找卧底</h2>
+        <p>通过区域识别和线索判断完成主题辨析，适合课堂导入、抢答互动和区域认知训练。</p>
+        <div class="meta">
+          <span>推理互动</span>
+          <span>区域认知</span>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="https://yuyue2862-crypto.github.io/Spy.github.io/spy/index.html" target="_blank" rel="noreferrer">进入游戏</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="tag">气候类型</div>
+        <h2>气候类型导师版</h2>
+        <p>同一主题下提供两个入口，分别适配电脑宽屏和触屏平板，方便在不同教学设备上直接使用。</p>
+        <div class="meta">
+          <span>课堂讲授</span>
+          <span>设备适配</span>
+          <span>双版本入口</span>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="https://yuyue2862-crypto.github.io/AI.github.io/AITutor/index.html" target="_blank" rel="noreferrer">电脑宽屏版</a>
+          <a class="button secondary" href="https://yuyue2862-crypto.github.io/ClMAI.github.io/ClMAI/index.html" target="_blank" rel="noreferrer">平板触屏版</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="tag">中国行政区</div>
+        <h2>中国行政区简称与中心配对游戏</h2>
+        <p>通过卡通亮灯挑战熟悉行政区简称与中心城市配对，适合作为记忆巩固和复习闯关入口。</p>
+        <div class="meta">
+          <span>简称配对</span>
+          <span>记忆训练</span>
+          <span>亮灯挑战</span>
+        </div>
+        <div class="actions">
+          <a class="button primary" href="https://yuyue2862-crypto.github.io/cnmap.github.io/cnmap/index.html" target="_blank" rel="noreferrer">进入游戏</a>
+        </div>
+      </article>
+    </section>
+
+    <footer>© 未泱君｜课堂地理互动工具</footer>
+  </main>
+</body>
+</html>
